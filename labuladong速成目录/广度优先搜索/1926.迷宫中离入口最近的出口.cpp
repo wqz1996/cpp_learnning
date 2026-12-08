@@ -6,6 +6,13 @@
  * https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/description/
  */
 
+#include <iostream> // cout：main 中打印测试结果
+#include <queue>    // queue：nearestExit 中 BFS 队列
+#include <string>   // string：main 中 runTest 的用例描述
+#include <utility>  // pair：nearestExit、getNeibors 中的坐标
+#include <vector>   // vector：nearestExit 参数、visited、getNeibors 返回值
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -84,3 +91,45 @@ private:
 // @lcpr case=end
 
  */
+
+// 打印迷宫
+void printMaze(const vector<vector<char>> &maze) {
+  cout << "[";
+  for (size_t i = 0; i < maze.size(); i++) {
+    cout << "[";
+    for (size_t j = 0; j < maze[i].size(); j++) {
+      cout << "'" << maze[i][j] << "'" << (j + 1 < maze[i].size() ? "," : "");
+    }
+    cout << "]" << (i + 1 < maze.size() ? "," : "");
+  }
+  cout << "]";
+}
+
+void runTest(const string &desc, vector<vector<char>> maze,
+             vector<int> entrance, int expected) {
+  cout << desc << endl;
+  cout << "  输入: maze = ";
+  printMaze(maze);
+  cout << ", entrance = [" << entrance[0] << "," << entrance[1] << "]"
+       << endl;
+  Solution s;
+  int res = s.nearestExit(maze, entrance);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：入口 (1,2)，向上走 1 步到达边界 (0,2)
+  runTest("用例1【正常】一步到达出口",
+          {{'+', '+', '.', '+'}, {'.', '.', '.', '+'}, {'+', '+', '+', '.'}},
+          {1, 2}, 1);
+
+  // 用例2（边界）：入口 (1,0) 本身在边界上，但入口不算出口，需走到 (1,2)，共 2 步
+  runTest("用例2【边界】入口位于边界，入口不算出口",
+          {{'+', '+', '+'}, {'.', '.', '.'}, {'+', '+', '+'}}, {1, 0}, 2);
+
+  // 用例3（边界）：1x2 迷宫，唯一的空格就是入口，没有其他出口，返回 -1
+  runTest("用例3【边界】无可用出口", {{'.', '+'}}, {0, 0}, -1);
+  return 0;
+}

@@ -6,6 +6,15 @@
  * https://leetcode.cn/problems/path-with-maximum-probability/description/
  */
 
+#include <cmath>    // fabs：main 中比较浮点结果
+#include <iomanip>  // setprecision、fixed：main 中格式化输出概率
+#include <iostream> // cout：main 中打印测试结果
+#include <queue>    // priority_queue：dijkstar 中按概率取最大值
+#include <string>   // string：main 中 runTest 的用例描述
+#include <utility>  // pair：buildGraph、dijkstar 中邻接表 {to, prob}
+#include <vector>   // vector：maxProbability 参数、buildGraph、dijkstar 中 probTo
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -86,3 +95,39 @@ private:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, int n, vector<vector<int>> edges,
+             vector<double> succProb, int start, int end, double expected) {
+  cout << desc << endl;
+  cout << "  输入: n = " << n << ", edges = [";
+  for (size_t i = 0; i < edges.size(); i++) {
+    cout << "[" << edges[i][0] << "," << edges[i][1] << "]"
+         << (i + 1 < edges.size() ? "," : "");
+  }
+  cout << "], succProb = [";
+  for (size_t i = 0; i < succProb.size(); i++) {
+    cout << succProb[i] << (i + 1 < succProb.size() ? "," : "");
+  }
+  cout << "], start = " << start << ", end = " << end << endl;
+  Solution s;
+  double res = s.maxProbability(n, edges, succProb, start, end);
+  cout << fixed << setprecision(5) << "  期望: " << expected
+       << "，实际: " << res << " -> "
+       << (fabs(res - expected) < 1e-5 ? "PASS" : "FAIL") << endl
+       << endl;
+  cout.unsetf(ios::fixed);
+}
+
+int main() {
+  // 用例1（正常情况）：0->1->2 概率 0.5*0.5=0.25 大于直连 0.2
+  runTest("用例1【正常】经过中间节点概率更大", 3, {{0, 1}, {1, 2}, {0, 2}},
+          {0.5, 0.5, 0.2}, 0, 2, 0.25);
+
+  // 用例2（正常情况）：直连 0->2 概率 0.3 大于绕行 0.25
+  runTest("用例2【正常】直连概率更大", 3, {{0, 1}, {1, 2}, {0, 2}},
+          {0.5, 0.5, 0.3}, 0, 2, 0.3);
+
+  // 用例3（边界）：节点 2 不可达，返回 0
+  runTest("用例3【边界】终点不可达", 3, {{0, 1}}, {0.5}, 0, 2, 0.0);
+  return 0;
+}

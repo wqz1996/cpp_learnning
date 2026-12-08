@@ -6,6 +6,13 @@
  * https://leetcode.cn/problems/sliding-puzzle/description/
  */
 
+#include <iostream>      // cout：main 中打印测试结果
+#include <queue>         // queue：slidingPuzzle 中 BFS 队列
+#include <string>        // string、to_string：slidingPuzzle、getNextBoard、swap 中的棋盘状态
+#include <unordered_set> // unordered_set：slidingPuzzle 中 visited 记录已访问状态
+#include <vector>        // vector：slidingPuzzle 参数、getNextBoard、generateNeiborIdx
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -107,3 +114,33 @@ private:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, vector<vector<int>> board, int expected) {
+  cout << desc << endl;
+  cout << "  输入: board = [";
+  for (size_t i = 0; i < board.size(); i++) {
+    cout << "[";
+    for (size_t j = 0; j < board[i].size(); j++) {
+      cout << board[i][j] << (j + 1 < board[i].size() ? "," : "");
+    }
+    cout << "]" << (i + 1 < board.size() ? "," : "");
+  }
+  cout << "]" << endl;
+  Solution s;
+  int res = s.slidingPuzzle(board);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：需要 5 次移动才能还原为 [[1,2,3],[4,5,0]]
+  runTest("用例1【正常】多步还原", {{4, 1, 2}, {5, 0, 3}}, 5);
+
+  // 用例2（边界）：初始状态已经是目标状态，返回 0
+  runTest("用例2【边界】初始即已解开", {{1, 2, 3}, {4, 5, 0}}, 0);
+
+  // 用例3（边界）：4 和 5 互换，逆序数奇偶性不同，永远无法还原，返回 -1
+  runTest("用例3【边界】无解", {{1, 2, 3}, {5, 4, 0}}, -1);
+  return 0;
+}

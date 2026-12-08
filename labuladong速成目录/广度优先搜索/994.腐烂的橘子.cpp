@@ -6,6 +6,13 @@
  * https://leetcode.cn/problems/rotting-oranges/description/
  */
 
+#include <iostream> // cout：main 中打印测试结果
+#include <queue>    // queue：orangesRotting 中多源 BFS 队列
+#include <string>   // string：main 中 runTest 的用例描述
+#include <utility>  // pair：orangesRotting 中坐标及方向数组 dir
+#include <vector>   // vector：orangesRotting 参数 grid、方向数组 dir
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -69,3 +76,34 @@ public:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, vector<vector<int>> grid, int expected) {
+  cout << desc << endl;
+  cout << "  输入: grid = [";
+  for (size_t i = 0; i < grid.size(); i++) {
+    cout << "[";
+    for (size_t j = 0; j < grid[i].size(); j++) {
+      cout << grid[i][j] << (j + 1 < grid[i].size() ? "," : "");
+    }
+    cout << "]" << (i + 1 < grid.size() ? "," : "");
+  }
+  cout << "]" << endl;
+  Solution s;
+  int res = s.orangesRotting(grid);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：4 分钟后所有新鲜橘子都腐烂
+  runTest("用例1【正常】全部腐烂", {{2, 1, 1}, {1, 1, 0}, {0, 1, 1}}, 4);
+
+  // 用例2（边界）：左下角的新鲜橘子被隔离，永远不会腐烂，返回 -1
+  runTest("用例2【边界】存在无法腐烂的橘子", {{2, 1, 1}, {0, 1, 1}, {1, 0, 1}},
+          -1);
+
+  // 用例3（边界）：一开始就没有新鲜橘子，返回 0
+  runTest("用例3【边界】没有新鲜橘子", {{0, 2}}, 0);
+  return 0;
+}

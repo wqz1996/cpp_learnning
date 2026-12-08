@@ -6,6 +6,15 @@
  * https://leetcode.cn/problems/cheapest-flights-within-k-stops/description/
  */
 
+#include <climits>    // INT_MAX：dijkstar 中 priceTo 初始化
+#include <functional> // greater：dijkstar 中小顶堆比较器
+#include <iostream>   // cout：main 中打印测试结果
+#include <queue>      // priority_queue：dijkstar 中按价格取最小值
+#include <string>     // string：main 中 runTest 的用例描述
+#include <utility>    // pair：buildGraph、dijkstar 中邻接表 {to, price}
+#include <vector>     // vector：findCheapestPrice 参数、buildGraph、dijkstar
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -100,3 +109,35 @@ private:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, int n, vector<vector<int>> flights, int src,
+             int dst, int k, int expected) {
+  cout << desc << endl;
+  cout << "  输入: n = " << n << ", flights = [";
+  for (size_t i = 0; i < flights.size(); i++) {
+    cout << "[" << flights[i][0] << "," << flights[i][1] << ","
+         << flights[i][2] << "]" << (i + 1 < flights.size() ? "," : "");
+  }
+  cout << "], src = " << src << ", dst = " << dst << ", k = " << k << endl;
+  Solution s;
+  int res = s.findCheapestPrice(n, flights, src, dst, k);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：0->1->2->3 价格 400 但需中转 2 次超过 k=1，
+  // 只能选 0->1->3，价格 700
+  runTest("用例1【正常】更便宜路线超出中转次数", 4,
+          {{0, 1, 100}, {1, 2, 100}, {2, 0, 100}, {1, 3, 600}, {2, 3, 200}}, 0,
+          3, 1, 700);
+
+  // 用例2（边界）：k=0 不允许中转，只能直飞 0->2，价格 500
+  runTest("用例2【边界】k=0 只能直飞", 3,
+          {{0, 1, 100}, {1, 2, 100}, {0, 2, 500}}, 0, 2, 0, 500);
+
+  // 用例3（边界）：终点 2 没有任何航班可达，返回 -1
+  runTest("用例3【边界】终点不可达", 3, {{0, 1, 100}}, 0, 2, 1, -1);
+  return 0;
+}

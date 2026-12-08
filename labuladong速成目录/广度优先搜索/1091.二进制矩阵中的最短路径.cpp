@@ -6,6 +6,13 @@
  * https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/
  */
 
+#include <iostream> // cout：main 中打印测试结果
+#include <queue>    // queue：shortestPathBinaryMatrix 中 BFS 队列
+#include <string>   // string：main 中 runTest 的用例描述
+#include <utility>  // pair：shortestPathBinaryMatrix 中坐标及方向数组
+#include <vector>   // vector：shortestPathBinaryMatrix 的参数 grid、visited 数组
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -65,3 +72,40 @@ public:
 // @lcpr case=end
 
  */
+
+// 打印矩阵
+void printGrid(const vector<vector<int>> &grid) {
+  cout << "[";
+  for (size_t i = 0; i < grid.size(); i++) {
+    cout << "[";
+    for (size_t j = 0; j < grid[i].size(); j++) {
+      cout << grid[i][j] << (j + 1 < grid[i].size() ? "," : "");
+    }
+    cout << "]" << (i + 1 < grid.size() ? "," : "");
+  }
+  cout << "]";
+}
+
+void runTest(const string &desc, vector<vector<int>> grid, int expected) {
+  cout << desc << endl;
+  cout << "  输入: grid = ";
+  printGrid(grid);
+  cout << endl;
+  Solution s;
+  int res = s.shortestPathBinaryMatrix(grid);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：3x3 矩阵，路径 (0,0)->(0,1)->(1,2)->(2,2)，需经过 4 个单元格
+  runTest("用例1【正常】存在通路", {{0, 0, 0}, {1, 1, 0}, {1, 1, 0}}, 4);
+
+  // 用例2（边界）：1x1 矩阵且为 0，起点即终点，路径长度为 1
+  runTest("用例2【边界】1x1 矩阵，起点即终点", {{0}}, 1);
+
+  // 用例3（边界）：起点 grid[0][0] 为 1，直接无法出发，返回 -1
+  runTest("用例3【边界】起点被阻塞", {{1, 0, 0}, {1, 1, 0}, {1, 1, 0}}, -1);
+  return 0;
+}

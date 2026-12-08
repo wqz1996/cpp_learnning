@@ -6,6 +6,16 @@
  * https://leetcode.cn/problems/path-with-minimum-effort/description/
  */
 
+#include <algorithm>  // max：dijkstar 中计算路径最大高度差
+#include <climits>    // INT_MAX：dijkstar 中 distTo 初始化
+#include <cstdlib>    // abs：dijkstar 中计算高度差绝对值
+#include <functional> // greater：dijkstar 中小顶堆比较器
+#include <iostream>   // cout：main 中打印测试结果
+#include <queue>      // priority_queue：dijkstar 中按体力消耗取最小值
+#include <string>     // string：main 中 runTest 的用例描述
+#include <vector>     // vector：minimumEffortPath 参数、dijkstar、getNeighbor
+using namespace std;
+
 // @lc code=start
 class Solution {
 private:
@@ -86,3 +96,33 @@ public:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, vector<vector<int>> heights, int expected) {
+  cout << desc << endl;
+  cout << "  输入: heights = [";
+  for (size_t i = 0; i < heights.size(); i++) {
+    cout << "[";
+    for (size_t j = 0; j < heights[i].size(); j++) {
+      cout << heights[i][j] << (j + 1 < heights[i].size() ? "," : "");
+    }
+    cout << "]" << (i + 1 < heights.size() ? "," : "");
+  }
+  cout << "]" << endl;
+  Solution s;
+  int res = s.minimumEffortPath(heights);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：路径 1->3->5->3->5 相邻最大高度差为 2
+  runTest("用例1【正常】最小体力为 2", {{1, 2, 2}, {3, 8, 2}, {5, 3, 5}}, 2);
+
+  // 用例2（正常情况）：路径 1->2->3->4->5 相邻最大高度差为 1
+  runTest("用例2【正常】最小体力为 1", {{1, 2, 3}, {3, 8, 4}, {5, 3, 5}}, 1);
+
+  // 用例3（边界）：1x1 网格，起点即终点，体力消耗为 0
+  runTest("用例3【边界】单个格子", {{5}}, 0);
+  return 0;
+}

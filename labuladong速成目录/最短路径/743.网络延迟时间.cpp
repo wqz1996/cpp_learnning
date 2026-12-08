@@ -6,6 +6,16 @@
  * https://leetcode.cn/problems/network-delay-time/description/
  */
 
+#include <algorithm>  // max：networkDelayTime 中求最大延迟
+#include <climits>    // INT_MAX：dijkstra 中 distTo 初始化、networkDelayTime 判断不可达
+#include <functional> // greater：dijkstra 中小顶堆比较器
+#include <iostream>   // cout：main 中打印测试结果
+#include <queue>      // priority_queue：dijkstra 中按距离取最小值
+#include <string>     // string：main 中 runTest 的用例描述
+#include <utility>    // pair：buildGraph、dijkstra 中邻接表 {to, weight}
+#include <vector>     // vector：networkDelayTime 参数、buildGraph、dijkstra
+using namespace std;
+
 // @lc code=start
 class Solution {
   struct State {
@@ -102,3 +112,32 @@ public:
 // @lcpr case=end
 
  */
+
+void runTest(const string &desc, vector<vector<int>> times, int n, int k,
+             int expected) {
+  cout << desc << endl;
+  cout << "  输入: times = [";
+  for (size_t i = 0; i < times.size(); i++) {
+    cout << "[" << times[i][0] << "," << times[i][1] << "," << times[i][2]
+         << "]" << (i + 1 < times.size() ? "," : "");
+  }
+  cout << "], n = " << n << ", k = " << k << endl;
+  Solution s;
+  int res = s.networkDelayTime(times, n, k);
+  cout << "  期望: " << expected << "，实际: " << res << " -> "
+       << (res == expected ? "PASS" : "FAIL") << endl
+       << endl;
+}
+
+int main() {
+  // 用例1（正常情况）：从节点 2 出发，最远的节点 4 需要 2 个单位时间
+  runTest("用例1【正常】所有节点可达", {{2, 1, 1}, {2, 3, 1}, {3, 4, 1}}, 4, 2,
+          2);
+
+  // 用例2（边界）：有向边 1->2，从节点 2 出发无法到达节点 1，返回 -1
+  runTest("用例2【边界】存在不可达节点", {{1, 2, 1}}, 2, 2, -1);
+
+  // 用例3（边界）：只有一个节点且没有边，延迟为 0
+  runTest("用例3【边界】只有一个节点", {}, 1, 1, 0);
+  return 0;
+}

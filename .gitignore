@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local test outputs
 local_test_py_tool/__pycache__/
+
+# labuladong速成目录编译产物
+labuladong速成目录/bin/
