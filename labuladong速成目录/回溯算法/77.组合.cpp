@@ -6,6 +6,12 @@
  * https://leetcode.cn/problems/combinations/description/
  */
 
+#include <algorithm> // sort：runTest 中归一化组合的输出顺序
+#include <iostream>  // cout：runTest、printValue 中打印测试结果
+#include <string>    // string：runTest 中的用例描述
+#include <vector>    // vector：combine、backtrack 中保存组合和路径
+using namespace std;
+
 // @lc code=start
 class Solution {
   vector<vector<int>> res;
@@ -43,3 +49,47 @@ public:
 // @lcpr case=end
 
  */
+
+void printValue(int value) {
+  cout << value;
+}
+
+template <typename Value>
+void printValue(const vector<Value> &values) {
+  cout << "[";
+  bool first = true;
+  for (const auto &value : values) {
+    if (!first)
+      cout << ",";
+    first = false;
+    printValue(value);
+  }
+  cout << "]";
+}
+
+bool runTest(const string &desc, int count, int choose,
+             vector<vector<int>> expected) {
+  cout << desc << "\n  输入: n = " << count << ", k = " << choose << endl;
+  Solution solution{};
+  auto result = solution.combine(count, choose);
+  sort(result.begin(), result.end());
+  sort(expected.begin(), expected.end());
+  cout << "  期望: ";
+  printValue(expected);
+  cout << "，实际: ";
+  printValue(result);
+  bool passed = result == expected;
+  cout << " -> " << (passed ? "PASS" : "FAIL") << endl << endl;
+  return passed;
+}
+
+int main() {
+  bool passed = true;
+  // 用例1（正常情况）：从 1 到 4 中选两个不同数字，共 C(4,2)=6 种组合
+  passed = runTest("用例1【正常】四选二", 4, 2,
+                   {{1, 2}, {1, 3}, {1, 4}, {2, 3}, {2, 4}, {3, 4}}) && passed;
+
+  // 用例2（边界）：n=k=1，只能选出唯一元素 1
+  passed = runTest("用例2【边界】唯一元素全部选取", 1, 1, {{1}}) && passed;
+  return passed ? 0 : 1;
+}

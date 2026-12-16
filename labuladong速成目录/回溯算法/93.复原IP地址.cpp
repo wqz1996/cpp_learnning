@@ -6,6 +6,12 @@
  * https://leetcode.cn/problems/restore-ip-addresses/description/
  */
 
+#include <algorithm> // sort：runTest 中归一化 IP 地址的输出顺序
+#include <iostream>  // cout：runTest、printValue 中打印测试结果
+#include <string>    // string、stoi：restoreIpAddresses、backtrack、isValid、join 中处理 IP 段
+#include <vector>    // vector：restoreIpAddresses、backtrack、join 中保存 IP 段与结果
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -103,3 +109,46 @@ public:
 // @lcpr case=end
 
  */
+
+void printValue(const vector<string> &values) {
+  cout << "[";
+  bool first = true;
+  for (const auto &value : values) {
+    if (!first)
+      cout << ",";
+    first = false;
+    cout << '"' << value << '"';
+  }
+  cout << "]";
+}
+
+bool runTest(const string &desc, string text, vector<string> expected) {
+  cout << desc << "\n  输入: s = \"" << text << "\"" << endl;
+  Solution solution{};
+  auto result = solution.restoreIpAddresses(text);
+  sort(result.begin(), result.end());
+  sort(expected.begin(), expected.end());
+  cout << "  期望: ";
+  printValue(expected);
+  cout << "，实际: ";
+  printValue(result);
+  bool passed = result == expected;
+  cout << " -> " << (passed ? "PASS" : "FAIL") << endl << endl;
+  return passed;
+}
+
+int main() {
+  bool passed = true;
+  // 用例1（正常情况）：各段不超过 255，合法结果只有 255.255.11.135 和 255.255.111.35
+  passed = runTest("用例1【正常】两种合法 IP 地址", "25525511135",
+                   {"255.255.11.135", "255.255.111.35"}) && passed;
+
+  // 用例2（边界）：四个 0 必须分别成段，禁止多位前导 0，唯一结果为 0.0.0.0
+  passed = runTest("用例2【边界】全零字符串", "0000", {"0.0.0.0"}) && passed;
+
+  // 用例3（正常情况）：排除带前导 0 的多位段后，101023 可复原出五个合法地址
+  passed = runTest("用例3【正常】含零的多种分割", "101023",
+                   {"1.0.10.23", "1.0.102.3", "10.1.0.23",
+                    "10.10.2.3", "101.0.2.3"}) && passed;
+  return passed ? 0 : 1;
+}

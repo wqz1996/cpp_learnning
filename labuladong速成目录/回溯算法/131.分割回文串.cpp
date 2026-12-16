@@ -5,6 +5,14 @@
  * [131] 分割回文串
  * https://leetcode.cn/problems/palindrome-partitioning/description/
  */
+
+#include <algorithm> // sort：runTest 中归一化分割方案的输出顺序
+#include <iostream>  // cout：runTest、printValue 中打印测试结果
+#include <string>    // string：partition、backtrack、isPalindrome 的字符串参数
+#include <vector>    // vector：partition、backtrack 中保存分割方案
+using namespace std;
+
+// @lc code=start
 class Solution {
   vector<vector<string>> res;
   vector<string> track;
@@ -49,3 +57,60 @@ public:
     return true;
   }
 };
+// @lc code=end
+
+/*
+// @lcpr case=start
+// "aab"\n
+// @lcpr case=end
+
+// @lcpr case=start
+// "a"\n
+// @lcpr case=end
+ */
+
+void printValue(const string &value) {
+  cout << '"' << value << '"';
+}
+
+template <typename Value>
+void printValue(const vector<Value> &values) {
+  cout << "[";
+  bool first = true;
+  for (const auto &value : values) {
+    if (!first)
+      cout << ",";
+    first = false;
+    printValue(value);
+  }
+  cout << "]";
+}
+
+bool runTest(const string &desc, string text,
+             vector<vector<string>> expected) {
+  cout << desc << "\n  输入: s = ";
+  printValue(text);
+  cout << endl;
+  Solution solution{};
+  auto result = solution.partition(text);
+  sort(result.begin(), result.end());
+  sort(expected.begin(), expected.end());
+  cout << "  期望: ";
+  printValue(expected);
+  cout << "，实际: ";
+  printValue(result);
+  bool passed = result == expected;
+  cout << " -> " << (passed ? "PASS" : "FAIL") << endl << endl;
+  return passed;
+}
+
+int main() {
+  bool passed = true;
+  // 用例1（正常情况）：aab 可分为 a|a|b 或 aa|b，共两种回文分割方案
+  passed = runTest("用例1【正常】两种回文分割", "aab",
+                   {{"a", "a", "b"}, {"aa", "b"}}) && passed;
+
+  // 用例2（边界）：单个字符本身是回文串，只有一种分割方案
+  passed = runTest("用例2【边界】单字符", "a", {{"a"}}) && passed;
+  return passed ? 0 : 1;
+}

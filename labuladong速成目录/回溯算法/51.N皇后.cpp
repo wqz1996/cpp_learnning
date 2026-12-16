@@ -6,6 +6,12 @@
  * https://leetcode.cn/problems/n-queens/description/
  */
 
+#include <algorithm> // sort：runTest 中归一化棋盘方案的输出顺序
+#include <iostream>  // cout：runTest、printValue 中打印测试结果
+#include <string>    // string：solveNQueens、backtrack、isVaild 中表示棋盘行
+#include <vector>    // vector：solveNQueens、backtrack、isVaild 中保存棋盘和方案
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -65,3 +71,47 @@ private:
 // @lcpr case=end
 
  */
+
+void printValue(const string &value) {
+  cout << '"' << value << '"';
+}
+
+template <typename Value>
+void printValue(const vector<Value> &values) {
+  cout << "[";
+  bool first = true;
+  for (const auto &value : values) {
+    if (!first)
+      cout << ",";
+    first = false;
+    printValue(value);
+  }
+  cout << "]";
+}
+
+bool runTest(const string &desc, int count, vector<vector<string>> expected) {
+  cout << desc << "\n  输入: n = " << count << endl;
+  Solution solution{};
+  auto result = solution.solveNQueens(count);
+  sort(result.begin(), result.end());
+  sort(expected.begin(), expected.end());
+  cout << "  期望: ";
+  printValue(expected);
+  cout << "，实际: ";
+  printValue(result);
+  bool passed = result == expected;
+  cout << " -> " << (passed ? "PASS" : "FAIL") << endl << endl;
+  return passed;
+}
+
+int main() {
+  bool passed = true;
+  // 用例1（正常情况）：4 皇后有两种方案，皇后列分别为 [1,3,0,2] 和 [2,0,3,1]
+  passed = runTest("用例1【正常】四皇后", 4,
+                   {{".Q..", "...Q", "Q...", "..Q."},
+                    {"..Q.", "Q...", "...Q", ".Q.."}}) && passed;
+
+  // 用例2（边界）：1x1 棋盘只有放置一个 Q 的方案
+  passed = runTest("用例2【边界】一皇后", 1, {{"Q"}}) && passed;
+  return passed ? 0 : 1;
+}

@@ -6,6 +6,12 @@
  * https://leetcode.cn/problems/combination-sum/description/
  */
 
+#include <algorithm> // sort：runTest 中归一化组合的输出顺序
+#include <iostream>  // cout：runTest、printValue 中打印测试结果
+#include <string>    // string：runTest 中的用例描述
+#include <vector>    // vector：combinationSum、backtrack 中保存候选值和组合
+using namespace std;
+
 // @lc code=start
 class Solution {
 public:
@@ -51,3 +57,53 @@ private:
 // @lcpr case=end
 
  */
+
+void printValue(int value) {
+  cout << value;
+}
+
+template <typename Value>
+void printValue(const vector<Value> &values) {
+  cout << "[";
+  bool first = true;
+  for (const auto &value : values) {
+    if (!first)
+      cout << ",";
+    first = false;
+    printValue(value);
+  }
+  cout << "]";
+}
+
+bool runTest(const string &desc, vector<int> candidates, int target,
+             vector<vector<int>> expected) {
+  cout << desc << "\n  输入: candidates = ";
+  printValue(candidates);
+  cout << ", target = " << target << endl;
+  Solution solution{};
+  auto result = solution.combinationSum(candidates, target);
+  sort(result.begin(), result.end());
+  sort(expected.begin(), expected.end());
+  cout << "  期望: ";
+  printValue(expected);
+  cout << "，实际: ";
+  printValue(result);
+  bool passed = result == expected;
+  cout << " -> " << (passed ? "PASS" : "FAIL") << endl << endl;
+  return passed;
+}
+
+int main() {
+  bool passed = true;
+  // 用例1（正常情况）：允许复选，7 可以由 2+2+3 或单个 7 得到
+  passed = runTest("用例1【正常】复选组成目标值", {2, 3, 6, 7}, 7,
+                   {{2, 2, 3}, {7}}) && passed;
+
+  // 用例2（正常情况）：8 的组合为 2+2+2+2、2+3+3 和 3+5
+  passed = runTest("用例2【正常】三种组合", {2, 3, 5}, 8,
+                   {{2, 2, 2, 2}, {2, 3, 3}, {3, 5}}) && passed;
+
+  // 用例3（边界）：唯一候选值 2 大于目标 1，无解，结果为空数组
+  passed = runTest("用例3【边界】无解", {2}, 1, {}) && passed;
+  return passed ? 0 : 1;
+}
